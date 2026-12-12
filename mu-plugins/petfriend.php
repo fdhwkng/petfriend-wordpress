@@ -19,6 +19,12 @@ add_filter('pre_wp_mail', function ($value) { return wp_get_environment_type() =
 add_action('init', function () {
     // TiDB does not support SQL_CALC_FOUND_ROWS. Preserve normal WP pagination using a count query.
     if (!str_contains(DB_HOST, 'tidbcloud.com')) return;
+    global $wpdb;
+    // TiDB 8.3+ promotes MySQL shared locks to real exclusive locks. Do not
+    // enable noop functions: WooCommerce stock reservations need actual locks.
+    if (false === $wpdb->query('SET SESSION tidb_enable_shared_lock_promotion = ON')) {
+        wp_die('Stok rezervasiyası üçün baza kilidləməsi qurula bilmədi.', 'Baza uyğunluğu', ['response'=>503]);
+    }
     add_filter('posts_clauses', function ($clauses, $query) { $query->pf_clauses = $clauses; return $clauses; }, 10, 2);
     add_filter('posts_request', fn($sql) => str_replace('SQL_CALC_FOUND_ROWS ', '', $sql));
     add_filter('found_posts_query', function ($sql, $query) {
