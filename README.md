@@ -4,7 +4,7 @@ Isolated test store for Petfriend.az. All commits and deployments belong to **fd
 
 ## Architecture
 
-- WordPress 7.2 + WooCommerce 11.3.2, running in ServerlessWP 0.7.3 on Vercel / Node 22 / Frankfurt.
+- WordPress 7.2 + WooCommerce 11.3.2, running in ServerlessWP 0.7.3 on Vercel / Node 22 / Virginia, colocated with the test MySQL service to avoid cross-Atlantic database round trips.
 - Dedicated MySQL 9.7.4 on Railway with a persistent volume. Railway currently provides a 30-day / $5 trial; no paid subscription was enabled. This trial is not a permanent hosting guarantee.
 - TiDB Starter was tested and rejected: its concurrent WooCommerce stock reservation trial allowed two reservations against one unit. Checkout remains fail-closed for TiDB hosts. The 52 test tables were migrated to real MySQL; the MySQL concurrency test allowed exactly one reservation.
 - Dedicated public Vercel Blob store: `petfriend-wordpress-test-media`. Uploads persist via the ServerlessWP stream wrapper. Vercel OIDC / the project-scoped Blob environment authorizes writes.

@@ -1,5 +1,5 @@
 {
-  "regions": ["fra1"],
+  "regions": ["iad1"],
   "routes": [
     { "src": "/assets/(.*)", "dest": "/public/assets/$1" },
     { "src": "/pf-static/(.*)", "dest": "/public/pf-static/$1" },
