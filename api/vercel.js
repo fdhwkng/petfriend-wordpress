@@ -1,4 +1,5 @@
 const required = ['DATABASE', 'USERNAME', 'PASSWORD', 'HOST', 'WP_HOME', 'WP_AUTH_SEED', 'SERVERLESSWP_STREAM_VERCEL_STORE_ID'];
+const { encodeParsedBody } = require('../lib/request-body');
 let wordpress;
 const unavailable = '<!doctype html><html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Petfriend — sınaq mağazası hazırlanır</title><style>body{font:18px system-ui;background:#f4f8fb;color:#18354c;max-width:760px;margin:12vh auto;padding:30px}img{width:240px}h1{font-size:36px}p{line-height:1.7}strong{color:#c9540e}</style><img src="/assets/petfriend-logo-c-lockup.svg" alt="Petfriend"><h1>Sınaq mağazası hazırlanır</h1><p>WordPress + WooCommerce üçün ayrıca sınaq mühiti. Baza bağlantısı tamamlandıqdan sonra mağaza açılacaq.</p><p><strong>Hazırda sifariş qəbul edilmir.</strong></p></html>';
 async function handler(req, res) {
@@ -12,8 +13,7 @@ async function handler(req, res) {
   try {
     let body;
     if (req.body !== undefined) {
-      const form = String(req.headers['content-type'] || '').startsWith('application/x-www-form-urlencoded');
-      body = Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === 'string' ? req.body : form ? new URLSearchParams(req.body).toString() : JSON.stringify(req.body));
+      body = encodeParsedBody(req.body, String(req.headers['content-type'] || ''));
     } else {
       const chunks = []; let size = 0;
       for await (const chunk of req) {
