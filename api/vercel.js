@@ -12,7 +12,8 @@ async function handler(req, res) {
   try {
     let body;
     if (req.body !== undefined) {
-      body = Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body));
+      const form = String(req.headers['content-type'] || '').startsWith('application/x-www-form-urlencoded');
+      body = Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === 'string' ? req.body : form ? new URLSearchParams(req.body).toString() : JSON.stringify(req.body));
     } else {
       const chunks = []; let size = 0;
       for await (const chunk of req) {
@@ -22,6 +23,7 @@ async function handler(req, res) {
       }
       body = Buffer.concat(chunks);
     }
+    if (body.length > 4_000_000) { res.statusCode = 413; return res.end('Fayl 4 MB-dan kiçik olmalıdır.'); }
     const event = { httpMethod:req.method, path:req.url, headers:{...req.headers}, body:body.toString('base64'), isBase64Encoded:true };
     if (body.length) event.headers['content-length'] = String(body.length);
     wordpress ||= require('serverlesswp/wordpress').handler;

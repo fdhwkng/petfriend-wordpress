@@ -9,6 +9,8 @@
 - WordPress and WooCommerce release archive hashes checked; local build succeeds.
 - Custom PHP files pass PHP 8.3 syntax checks.
 - Configuration guard returns 503 and no-store/noindex instead of accepting checkout without a database.
+- Deployed Node adapter verified over HTTPS: branded configuration page responds 503 immediately with private/no-store and noindex headers; logo responds 200. The earlier Lambda invocation incompatibility was corrected. This is configuration verification, not commerce acceptance.
+- Dedicated `petfriend_wordpress_test` schema created successfully in TiDB's SQL editor; database name, user and TLS host stored encrypted on the new Vercel project. Initial database password creation is pending the account owner's manual action.
 
 ## Pending — do not report as passed
 
