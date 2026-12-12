@@ -1,0 +1,1 @@
+<?php get_header(); ?><main id="main" class="wrap site-main"><?php if (have_posts()): while (have_posts()): the_post(); ?><article><h1><?php the_title(); ?></h1><?php the_content(); ?></article><?php endwhile; else: ?><h1>Səhifə tapılmadı</h1><a href="<?php echo esc_url(pf_shop_url()); ?>">Məhsullara bax</a><?php endif; ?></main><?php get_footer(); ?>

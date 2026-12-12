@@ -1,0 +1,8 @@
+node_modules/
+wp/
+.cache/
+.vercel/
+.env
+.env.*
+!.env.example
+test-results/

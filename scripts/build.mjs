@@ -1,0 +1,37 @@
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile, cp, rm, access } from 'node:fs/promises';
+import AdmZip from 'adm-zip';
+
+const archives = [
+  {name:'wordpress-7.2.zip', url:'https://wordpress.org/wordpress-7.2.zip', sha:'1c2cc8b25bf47aedc0bf5efcdd3188280cadab326ef40f2f90f84940517889a7'},
+  {name:'woocommerce-11.3.2.zip', url:'https://downloads.wordpress.org/plugin/woocommerce.11.3.2.zip', sha:'fc14c4f29b37ce23074bddd243784dcffdd4f991cfe87c24c2a5ff3278881455'}
+];
+await mkdir('.cache', {recursive:true});
+for (const archive of archives) {
+  let bytes;
+  try { bytes = await readFile('.cache/'+archive.name); } catch {
+    const response = await fetch(archive.url);
+    if (!response.ok) throw new Error(`Download failed: ${archive.name} (${response.status})`);
+    bytes = Buffer.from(await response.arrayBuffer());
+  }
+  if (createHash('sha256').update(bytes).digest('hex') !== archive.sha) throw new Error('Checksum mismatch: '+archive.name);
+  await writeFile('.cache/'+archive.name, bytes);
+  archive.zip = new AdmZip(bytes);
+}
+// Only remove generated output inside this checkout; all site-owned files live elsewhere.
+await rm('wp', {recursive:true, force:true});
+await mkdir('wp', {recursive:true});
+for (const entry of archives[0].zip.getEntries()) {
+  if (entry.isDirectory || !entry.entryName.startsWith('wordpress/')) continue;
+  const path = 'wp/'+entry.entryName.slice('wordpress/'.length);
+  if (path.includes('../')) throw new Error('Unsafe archive path');
+  await mkdir(path.slice(0,path.lastIndexOf('/')), {recursive:true});
+  await writeFile(path, entry.getData());
+}
+archives[1].zip.extractAllTo('wp/wp-content/plugins', true);
+await cp('theme', 'wp/wp-content/themes/petfriend', {recursive:true});
+await cp('mu-plugins', 'wp/wp-content/mu-plugins', {recursive:true});
+await cp('fixtures', 'wp/wp-content/petfriend-fixtures', {recursive:true});
+await cp('config/wp-config.php','wp/wp-config.php');
+await access('wp/wp-content/plugins/woocommerce/woocommerce.php');
+console.log('Prepared WordPress 7.2 + WooCommerce 11.3.2 + Petfriend theme.');

@@ -1,0 +1,9 @@
+{
+  "name": "petfriend-wordpress",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": { "node": "22.x" },
+  "scripts": { "build": "node scripts/build.mjs", "test": "node --test tests/*.test.mjs" },
+  "dependencies": { "serverlesswp": "0.7.3", "adm-zip": "0.5.16" }
+}
