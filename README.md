@@ -5,7 +5,8 @@ Isolated test store for Petfriend.az. All commits and deployments belong to **fd
 ## Architecture
 
 - WordPress 7.2 + WooCommerce 11.3.2, running in ServerlessWP 0.7.3 on Vercel / Node 22 / Frankfurt.
-- Dedicated TiDB Cloud Starter MySQL-compatible test instance: `petfriend-wordpress-test`, Frankfurt. Monthly spending limit: **$0**, throttles at the free quota.
+- Dedicated MySQL 9.7.4 on Railway with a persistent volume. Railway currently provides a 30-day / $5 trial; no paid subscription was enabled. This trial is not a permanent hosting guarantee.
+- TiDB Starter was tested and rejected: its concurrent WooCommerce stock reservation trial allowed two reservations against one unit. Checkout remains fail-closed for TiDB hosts. The 52 test tables were migrated to real MySQL; the MySQL concurrency test allowed exactly one reservation.
 - Dedicated public Vercel Blob store: `petfriend-wordpress-test-media`. Uploads persist via the ServerlessWP stream wrapper. Vercel OIDC / the project-scoped Blob environment authorizes writes.
 - Custom PHP theme uses Petfriend's original logo, blue `#8faac2`, white, orange `#f47321`, category artwork, hero and original product photos.
 - Native WooCommerce products, price/stock CRUD, cart sessions, checkout, cash-on-delivery test gateway, shipping and order administration. No client-side replacement order store.
@@ -24,9 +25,11 @@ npm run build
 
 ## Environment and installation
 
-Use the new project's encrypted/sensitive Vercel environment variables for `DATABASE`, `USERNAME`, `PASSWORD`, `HOST`, and `WP_AUTH_SEED`. `HOST` includes `:4000` for TiDB. Use a dedicated test database, **never the existing Petfriend database**. `TABLE_PREFIX=pfwp_test_`. TLS is required. Keep `WP_HOME` equal to the stable new `.vercel.app` URL. `WP_AUTH_SEED` is a persistent cryptographically random secret of at least 32 characters; changing it invalidates sessions.
+Use the new project's encrypted/sensitive Vercel environment variables for `DATABASE`, `USERNAME`, `PASSWORD`, `HOST`, `DB_SSL_CA`, and `WP_AUTH_SEED`. `HOST` includes the provider's TCP port. Use a dedicated test database, **never the existing Petfriend database**. `TABLE_PREFIX=pfwp_test_`. The app account requires TLS and has privileges only on this test database, without FILE, user administration or global privileges. Keep `WP_HOME` equal to the stable new `.vercel.app` URL. `WP_AUTH_SEED` is a persistent cryptographically random secret of at least 32 characters; changing it invalidates sessions.
 
-The Blob store must only connect to this new project. Configure `SERVERLESSWP_STREAM_PROVIDER=vercel-blob`, `SERVERLESSWP_STREAM_VERCEL_ACCESS=public`, and `SERVERLESSWP_STREAM_VERCEL_STORE_ID` for that store. The entrypoint refuses all store requests with 503 until required configuration exists, preventing unauthenticated WordPress installation while the database is disconnected.
+MySQL uses its dedicated CA and a server certificate with the TCP proxy hostname in its subject alternative name. Certificate verification remains enabled. PHP and Node TLS verification were both checked. The public CA is supplied by `DB_SSL_CA`; CA/server private keys stay on the database volume. The custom server certificate expires 2027-12-12 and must be renewed before expiry or when the proxy hostname changes. A narrowly checked build patch adds `mysqli_ssl_set` to the pinned wpdb connection code; a changed upstream initialization fails the build for review.
+
+The Blob store must only connect to this new project. Configure `SERVERLESSWP_STREAM_PROVIDER=vercel-blob`, `SERVERLESSWP_STREAM_VERCEL_ACCESS=public`, `SERVERLESSWP_STREAM_VERCEL_STORE_ID`, and `SERVERLESSWP_STREAM_CDN_BASE_URL` for that store. The entrypoint refuses all store requests with 503 until required configuration exists, preventing unauthenticated WordPress installation while the database is disconnected.
 
 After the database connection is complete, install WordPress with the desired administrator account. Open **Tools → Petfriend quraşdırma** and run setup. The nonce-protected, administrator-only setup activates WooCommerce, creates Azerbaijani pages and settings, then imports the 20 source products and images in resumable per-product requests. Imports use `PF-TEST-` SKUs to avoid duplicates, and do not overwrite later administrator edits. Fixture stock is explicitly **10 per product**, not a representation of live stock. Photos become real WordPress attachments in the separate persistent Blob store.
 
