@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import path from 'node:path';
 import { mkdir, readFile, writeFile, cp, rm, access, readdir } from 'node:fs/promises';
 import AdmZip from 'adm-zip';
 
@@ -38,5 +39,20 @@ await cp('theme', 'wp/wp-content/themes/petfriend', {recursive:true});
 await cp('mu-plugins', 'wp/wp-content/mu-plugins', {recursive:true});
 await cp('fixtures', 'wp/wp-content/petfriend-fixtures', {recursive:true});
 await cp('config/wp-config.php','wp/wp-config.php');
+// Publish only inert WordPress assets under a neutral static prefix. Vercel's
+// default probe mitigation challenges common /wp-includes and /wp-admin asset paths.
+await rm('public/pf-static', {recursive:true, force:true});
+async function publishStatic(directory) {
+  for (const item of await readdir(directory, {withFileTypes:true})) {
+    const source = path.join(directory,item.name);
+    if (item.isDirectory()) await publishStatic(source);
+    else if (/\.(?:css|js|svg|png|gif|jpe?g|webp|avif|woff2?|ico|otf|ttf)$/i.test(item.name)) {
+      const target = path.join('public/pf-static',path.relative('wp',source));
+      await mkdir(path.dirname(target),{recursive:true});
+      await cp(source,target);
+    }
+  }
+}
+for (const directory of ['wp/wp-includes','wp/wp-admin','wp/wp-content/themes','wp/wp-content/plugins']) await publishStatic(directory);
 await access('wp/wp-content/plugins/woocommerce/woocommerce.php');
 console.log('Prepared WordPress 7.2 + WooCommerce 11.3.2 + Petfriend theme.');

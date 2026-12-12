@@ -3,6 +3,16 @@
  * Description: Authenticated, resumable WooCommerce setup and fixture importer for this isolated store.
  */
 defined('ABSPATH') || exit;
+function pf_static_asset_url($url) {
+    if (str_contains($url, '/pf-static/')) return $url;
+    return preg_replace('#/(wp-includes|wp-admin|wp-content/(?:themes|plugins))(/.*)$#', '/pf-static/$1$2', $url);
+}
+add_filter('includes_url','pf_static_asset_url');
+add_filter('template_directory_uri','pf_static_asset_url');
+add_filter('stylesheet_directory_uri','pf_static_asset_url');
+add_filter('plugins_url',function ($url) { return preg_match('/\.php(?:\?|$)/',$url) ? $url : pf_static_asset_url($url); });
+foreach (['style_loader_src','script_loader_src'] as $hook) add_filter($hook,'pf_static_asset_url');
+add_filter('admin_url',function ($url) { return preg_match('#/wp-admin/(?:css|js|images)/#',$url) ? pf_static_asset_url($url) : $url; });
 add_action('send_headers', function () { if (wp_get_environment_type() !== 'production') header('X-Robots-Tag: noindex, nofollow'); });
 add_filter('wp_robots', function ($robots) { if (wp_get_environment_type() !== 'production') { $robots['noindex']=true; $robots['nofollow']=true; } return $robots; });
 add_filter('pre_wp_mail', function ($value) { return wp_get_environment_type() === 'production' ? $value : true; });
