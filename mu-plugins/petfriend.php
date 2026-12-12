@@ -3,6 +3,11 @@
  * Description: Authenticated, resumable WooCommerce setup and fixture importer for this isolated store.
  */
 defined('ABSPATH') || exit;
+// The TiDB compatibility trial failed the concurrent stock reservation gate.
+// Keep checkout closed until HOST points to a real MySQL/MariaDB service.
+add_action('woocommerce_after_checkout_validation', function ($data, $errors) {
+    if (str_contains(DB_HOST, 'tidbcloud.com')) $errors->add('pf_test_checkout_unavailable','Sınaq sifarişi müvəqqəti əlçatan deyil. Bir qədər sonra yenidən cəhd edin.');
+}, 10, 2);
 function pf_static_asset_url($url) {
     if (str_contains($url, '/pf-static/')) return $url;
     return preg_replace('#/(wp-includes|wp-admin|wp-content/(?:themes|plugins))(/.*)$#', '/pf-static/$1$2', $url);
