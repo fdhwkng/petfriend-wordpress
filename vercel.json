@@ -10,6 +10,5 @@
       "includeFiles": "{wp/**,node_modules/serverlesswp/{wordpress-assets,php-files}/**}",
       "maxDuration": 60
     }
-  },
-  "build": { "env": { "NODEJS_AWS_HANDLER_NAME": "handler" } }
+  }
 }
