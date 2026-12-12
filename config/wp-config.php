@@ -9,6 +9,17 @@ define('DB_CHARSET', 'utf8mb4');
 // does not implement. general_ci preserves utf8mb4 without that upgrade.
 define('DB_COLLATE', 'utf8mb4_general_ci');
 define('MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL);
+// Trust only the dedicated database's CA when the provider uses a private CA.
+// The build adds ssl_set immediately after wpdb's mysqli_init; verification stays on.
+$db_ca = pf_env('DB_SSL_CA');
+if ($db_ca) {
+    $ca_path = sys_get_temp_dir().'/petfriend-db-ca-'.hash('sha256', $db_ca).'.pem';
+    if (!is_file($ca_path) && file_put_contents($ca_path, $db_ca) === false) {
+        http_response_code(503); exit('Database certificate unavailable');
+    }
+    define('PF_DB_SSL_CA', $ca_path);
+}
+unset($db_ca, $ca_path);
 $table_prefix = pf_env('TABLE_PREFIX', 'pfwp_test_');
 if (!preg_match('/^[a-zA-Z0-9_]+$/', $table_prefix)) { http_response_code(503); exit('Invalid table prefix'); }
 $seed = pf_env('WP_AUTH_SEED');

@@ -39,6 +39,17 @@ await cp('theme', 'wp/wp-content/themes/petfriend', {recursive:true});
 await cp('mu-plugins', 'wp/wp-content/mu-plugins', {recursive:true});
 await cp('fixtures', 'wp/wp-content/mu-plugins/petfriend-fixtures', {recursive:true});
 await cp('config/wp-config.php','wp/wp-config.php');
+// wpdb has no SSL CA option. Keep the pinned upstream connection logic and add
+// only the mysqli CA configuration before it connects, with identity checks on.
+const wpdbPath = 'wp/wp-includes/class-wpdb.php';
+const wpdb = await readFile(wpdbPath,'utf8');
+const mysqliInit = '$this->dbh = mysqli_init();';
+if (wpdb.split(mysqliInit).length !== 2) throw new Error('Review wpdb TLS patch for this WordPress version');
+await writeFile(wpdbPath,wpdb.replace(mysqliInit,`${mysqliInit}
+        if (defined('PF_DB_SSL_CA')) {
+            mysqli_ssl_set($this->dbh, null, null, PF_DB_SSL_CA, null, null);
+            mysqli_options($this->dbh, MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
+        }`));
 // Publish only inert WordPress assets under a neutral static prefix. Vercel's
 // default probe mitigation challenges common /wp-includes and /wp-admin asset paths.
 await rm('public/pf-static', {recursive:true, force:true});
