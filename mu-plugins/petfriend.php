@@ -3,6 +3,8 @@
  * Description: Authenticated, resumable WooCommerce setup and fixture importer for this isolated store.
  */
 defined('ABSPATH') || exit;
+// Leave room for multipart overhead under Vercel's 4 MB request body guard.
+add_filter('upload_size_limit', fn($bytes) => min($bytes, 3500000));
 // The TiDB compatibility trial failed the concurrent stock reservation gate.
 // Keep checkout closed until HOST points to a real MySQL/MariaDB service.
 add_action('woocommerce_after_checkout_validation', function ($data, $errors) {

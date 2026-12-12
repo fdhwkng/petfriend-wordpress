@@ -38,6 +38,16 @@ add_filter('gettext', function ($translation, $text, $domain) {
       'Sort by price: low to high'=>'Ucuzdan bahaya','Sort by price: high to low'=>'Bahadan ucuza',
       'Cash on delivery'=>'Çatdırılma zamanı ödəniş','Pay with cash upon delivery.'=>'Çatdırılma zamanı nağd ödəniş.',
       'Coupon code'=>'Kupon kodu','Apply coupon'=>'Kuponu tətbiq et','Cart totals'=>'Səbət cəmi',
-      'Shipping'=>'Çatdırılma','Free shipping'=>'Pulsuz çatdırılma','Return to shop'=>'Mağazaya qayıt'];
+      'Shipping'=>'Çatdırılma','Free shipping'=>'Pulsuz çatdırılma','Return to shop'=>'Mağazaya qayıt',
+      'Order received'=>'Sifariş qəbul edildi','Thank you. Your order has been received.'=>'Təşəkkür edirik. Sifarişiniz qəbul edildi.',
+      'Order details'=>'Sifariş məlumatları','Order number:'=>'Sifariş nömrəsi:','Date:'=>'Tarix:',
+      'Total:'=>'Cəmi:','Subtotal:'=>'Ara cəm:','Shipping:'=>'Çatdırılma:','Payment method:'=>'Ödəniş üsulu:',
+      'Note:'=>'Qeyd:','Billing address'=>'Ödəniş ünvanı','Shipping address'=>'Çatdırılma ünvanı',
+      'Ship to a different address?'=>'Başqa ünvana çatdırılsın?','Apartment, suite, unit, etc.'=>'Mənzil, mərtəbə və s.',
+      'Have a coupon?'=>'Kuponunuz var?','Enter your coupon code'=>'Kupon kodunu daxil edin',
+      '%s in stock'=>'%s ədəd stokda','Only %s left in stock'=>'Stokda yalnız %s ədəd qalıb',
+      'Out of stock'=>'Stokda yoxdur','In stock'=>'Stokda var','Reviews'=>'Rəylər',
+      'There are no reviews yet.'=>'Hələ rəy yoxdur.','Sort by popularity'=>'Populyarlığa görə',
+      'Sort by average rating'=>'Reytinqə görə'];
     return $copy[$text] ?? $translation;
 }, 10, 3);
