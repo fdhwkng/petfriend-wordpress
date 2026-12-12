@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile, cp, rm, access } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, cp, rm, access, readdir } from 'node:fs/promises';
 import AdmZip from 'adm-zip';
 
 const archives = [
@@ -29,6 +29,11 @@ for (const entry of archives[0].zip.getEntries()) {
   await writeFile(path, entry.getData());
 }
 archives[1].zip.extractAllTo('wp/wp-content/plugins', true);
+for (const name of await readdir('wp/wp-content/themes')) {
+  if (name.startsWith('twenty')) await rm('wp/wp-content/themes/'+name, {recursive:true, force:true});
+}
+await rm('wp/wp-content/plugins/akismet', {recursive:true, force:true});
+await rm('wp/wp-content/plugins/hello.php', {force:true});
 await cp('theme', 'wp/wp-content/themes/petfriend', {recursive:true});
 await cp('mu-plugins', 'wp/wp-content/mu-plugins', {recursive:true});
 await cp('fixtures', 'wp/wp-content/petfriend-fixtures', {recursive:true});
