@@ -19,6 +19,13 @@ foreach (['AUTH_KEY','SECURE_AUTH_KEY','LOGGED_IN_KEY','NONCE_KEY','AUTH_SALT','
 unset($seed);
 define('WP_HOME', rtrim(pf_env('WP_HOME'), '/'));
 define('WP_SITEURL', WP_HOME);
+// PHP receives requests through an internal loopback server. WordPress's
+// canonical redirects and checkout URLs must see the configured public host.
+$public_host = parse_url(WP_HOME, PHP_URL_HOST);
+if (!$public_host || parse_url(WP_HOME, PHP_URL_SCHEME) !== 'https') { http_response_code(503); exit('Invalid public URL'); }
+$_SERVER['HTTP_HOST'] = $public_host;
+$_SERVER['SERVER_NAME'] = $public_host;
+$_SERVER['SERVER_PORT'] = '443';
 define('WP_ENVIRONMENT_TYPE', pf_env('WP_ENVIRONMENT_TYPE', 'staging'));
 define('WP_DEFAULT_THEME', 'petfriend');
 define('WP_DEBUG', false);
