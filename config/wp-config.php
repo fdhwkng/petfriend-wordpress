@@ -5,7 +5,9 @@ define('DB_USER', pf_env('USERNAME'));
 define('DB_PASSWORD', pf_env('PASSWORD'));
 define('DB_HOST', pf_env('HOST'));
 define('DB_CHARSET', 'utf8mb4');
-define('DB_COLLATE', 'utf8mb4_unicode_ci');
+// unicode_ci is automatically upgraded by wpdb to unicode_520_ci, which TiDB
+// does not implement. general_ci preserves utf8mb4 without that upgrade.
+define('DB_COLLATE', 'utf8mb4_general_ci');
 define('MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL);
 $table_prefix = pf_env('TABLE_PREFIX', 'pfwp_test_');
 if (!preg_match('/^[a-zA-Z0-9_]+$/', $table_prefix)) { http_response_code(503); exit('Invalid table prefix'); }
