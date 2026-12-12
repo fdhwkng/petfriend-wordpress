@@ -29,7 +29,7 @@ add_action('init', function () {
     }, 10, 2);
 });
 add_action('admin_menu', function () { add_management_page('Petfriend quraşdırma','Petfriend quraşdırma','manage_options','petfriend-setup','pf_setup_screen'); });
-function pf_fixture_products() { return json_decode(file_get_contents(WP_CONTENT_DIR.'/petfriend-fixtures/products.json'), true) ?: []; }
+function pf_fixture_products() { return json_decode(file_get_contents(WP_CONTENT_DIR.'/mu-plugins/petfriend-fixtures/products.json'), true) ?: []; }
 function pf_setup_screen() {
     if (!current_user_can('manage_options')) return;
     echo '<div class="wrap"><h1>Petfriend sınaq mağazası</h1><p>Ayrıca sınaq bazası · AZN · Azərbaycan · Sınaq stok: 10 ədəd/məhsul · E-poçt göndərişi bağlıdır.</p>';
@@ -91,7 +91,7 @@ add_action('wp_ajax_pf_setup', function () {
         }
         if (!$product->get_image_id() && !empty($item['fixtureImage'])) {
             require_once ABSPATH.'wp-admin/includes/file.php'; require_once ABSPATH.'wp-admin/includes/media.php'; require_once ABSPATH.'wp-admin/includes/image.php';
-            $name = basename($item['fixtureImage']); $local = WP_CONTENT_DIR.'/petfriend-fixtures/images/'.$name;
+            $name = basename($item['fixtureImage']); $local = WP_CONTENT_DIR.'/mu-plugins/petfriend-fixtures/images/'.$name;
             $temp = wp_tempnam($name); if (!$temp || !copy($local,$temp)) throw new Exception('Şəkil hazırlana bilmədi.');
             $attachment = media_handle_sideload(['name'=>$name,'tmp_name'=>$temp],$product->get_id(),$item['name']);
             if (is_wp_error($attachment)) { @unlink($temp); throw new Exception($attachment->get_error_message()); }
